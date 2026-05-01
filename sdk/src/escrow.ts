@@ -19,9 +19,6 @@ export class EscrowClient {
     private programId: PublicKey
   ) {}
 
-  /**
-   * Ahmet bir görev oluşturur, SOL escrow'a kilitlenir.
-   */
   async createTask(
     requester: PublicKey,
     params: CreateTaskParams
@@ -47,25 +44,30 @@ export class EscrowClient {
     return tx;
   }
 
-  /**
-   * ValidationRegistry onayı sonrası SOL provider'a geçer.
-   * validationAuthority = requester (optimistic model).
-   */
+  async submitResult(
+    provider: PublicKey,
+    requester: PublicKey,
+    taskHash: Uint8Array,
+    resultHash: Uint8Array
+  ): Promise<string> {
+    const [taskPda] = getTaskPda(requester, taskHash, this.programId);
+
+    return this.program.methods
+      .submitResult({ resultHash: Array.from(resultHash) })
+      .accounts({ task: taskPda, provider })
+      .rpc();
+  }
+
   async releasePayment(
     requester: PublicKey,
     taskHash: Uint8Array,
-    provider: PublicKey,
-    validationAuthority: PublicKey
+    provider: PublicKey
   ): Promise<string> {
     const [taskPda] = getTaskPda(requester, taskHash, this.programId);
 
     return this.program.methods
       .releasePayment()
-      .accounts({
-        task: taskPda,
-        validationAuthority,
-        provider,
-      })
+      .accounts({ task: taskPda, requester, provider })
       .rpc();
   }
 

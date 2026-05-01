@@ -33,6 +33,7 @@ pub fn handler(ctx: Context<RequestValidation>, params: RequestValidationParams)
     let clock = Clock::get()?;
     let v = &mut ctx.accounts.validation;
 
+    v.task_pubkey = Pubkey::default();
     v.provider = ctx.accounts.provider.key();
     v.requester = params.requester;
     v.task_hash = params.task_hash;

@@ -8,9 +8,10 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { AnchorProvider, Program } from "@coral-xyz/anchor";
 import { PublicKey } from "@solana/web3.js";
-import { computeResultHash, computeTaskHash, hashToU8Array } from "../../sdk/src/seal";
-import { ValidationClient, getValidationPda } from "../../sdk/src/validation";
-import { connection, omerKeypair, ahmetKeypair, ANTHROPIC_API_KEY, VALIDATION_REGISTRY_PROGRAM_ID } from "./config";
+import { computeResultHash, computeTaskHash } from "../../sdk/src/seal";
+import { EscrowClient } from "../../sdk/src/escrow";
+import { ValidationClient } from "../../sdk/src/validation";
+import { connection, omerKeypair, ahmetKeypair, ANTHROPIC_API_KEY, AGENT_ESCROW_PROGRAM_ID, VALIDATION_REGISTRY_PROGRAM_ID } from "./config";
 import * as path from "path";
 import * as fs from "fs";
 
@@ -58,8 +59,27 @@ export async function processTask(
     { commitment: "confirmed" }
   );
 
-  const idlPath = path.join(__dirname, "../../target/idl/validation_registry.json");
-  const validationIdl = JSON.parse(fs.readFileSync(idlPath, "utf8"));
+  // 3a. AgentEscrow'a result_hash yaz → status: Open → Submitted
+  const escrowIdlPath = path.join(__dirname, "../../target/idl/agent_escrow.json");
+  const escrowIdl = JSON.parse(fs.readFileSync(escrowIdlPath, "utf8"));
+  const escrowProgram = new Program(escrowIdl, provider);
+  const escrowClient = new EscrowClient(escrowProgram, AGENT_ESCROW_PROGRAM_ID);
+
+  try {
+    const tx = await escrowClient.submitResult(
+      omerKeypair.publicKey,
+      requester,
+      taskHash,
+      Uint8Array.from(resultHash)
+    );
+    console.log("✅ AgentEscrow'a result_hash yazıldı (status: Submitted):", tx.substring(0, 20) + "...");
+  } catch (err: any) {
+    console.error("❌ submit_result hatası:", err.message);
+  }
+
+  // 3b. ValidationRegistry'e SEAL v1 kanıt gönder
+  const validationIdlPath = path.join(__dirname, "../../target/idl/validation_registry.json");
+  const validationIdl = JSON.parse(fs.readFileSync(validationIdlPath, "utf8"));
   const validationProgram = new Program(validationIdl, provider);
   const validationClient = new ValidationClient(validationProgram, VALIDATION_REGISTRY_PROGRAM_ID);
 

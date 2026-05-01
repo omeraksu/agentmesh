@@ -12,4 +12,6 @@ pub enum ValidationError {
     InvalidScore,
     #[msg("Result hash cannot be empty")]
     EmptyResultHash,
+    #[msg("Only the requester can submit a response")]
+    Unauthorized,
 }

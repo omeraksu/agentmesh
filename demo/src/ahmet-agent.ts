@@ -5,10 +5,9 @@
  * Escrow kilitler → Sonucu doğrular → Ödemeyi serbest bırakır.
  */
 import { AnchorProvider, Program } from "@coral-xyz/anchor";
-import { SystemProgram } from "@solana/web3.js";
 import { computeTaskHash } from "../../sdk/src/seal";
 import { EscrowClient, getTaskPda } from "../../sdk/src/escrow";
-import { ValidationClient, getValidationPda } from "../../sdk/src/validation";
+import { ValidationClient } from "../../sdk/src/validation";
 import { connection, ahmetKeypair, omerKeypair, AGENT_ESCROW_PROGRAM_ID, VALIDATION_REGISTRY_PROGRAM_ID } from "./config";
 import * as path from "path";
 import * as fs from "fs";
@@ -105,8 +104,7 @@ export async function verifyAndPay(taskHash: Uint8Array): Promise<void> {
     await escrowClient.releasePayment(
       ahmetKeypair.publicKey,
       taskHash,
-      omerKeypair.publicKey,
-      ahmetKeypair.publicKey // optimistic: requester authority
+      omerKeypair.publicKey
     );
     console.log("💸 Ödeme serbest bırakıldı → Ömer'in cüzdanına geçti");
   } catch (err: any) {

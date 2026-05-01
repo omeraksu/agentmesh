@@ -15,10 +15,10 @@ pub struct SubmitResponse<'info> {
         seeds = [b"validation", validation.task_hash.as_ref()],
         bump = validation.bump,
         constraint = validation.status == ValidationStatus::Pending @ ValidationError::AlreadyResponded,
+        constraint = validation.requester == authority.key() @ ValidationError::Unauthorized,
     )]
     pub validation: Account<'info, ValidationRecord>,
 
-    // Optimistic model: requester veya validator onaylayabilir
     pub authority: Signer<'info>,
 }
 
