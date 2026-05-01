@@ -1,0 +1,23 @@
+[toolchain]
+package_manager = "yarn"
+
+[features]
+resolution = true
+skip-lint = false
+
+[programs.devnet]
+agent_escrow = "GJw1j2Cw9KHNdquLRCEEnkPmvVvKJVThBV3cD5yGmrAB"
+validation_registry = "F9FdyQgRxDMTu3xVidGbLrFfFRJ4P7jMSiKf5q6kRzKr"
+
+[programs.localnet]
+agent_escrow = "GpRKTZGQRsNjRrtPfVqzPQdcoTvnKWq9BA6EuomkwQS2"
+validation_registry = "F9FdyQgRxDMTu3xVidGbLrFfFRJ4P7jMSiKf5q6kRzKr"
+
+[provider]
+cluster = "devnet"
+wallet = "~/.config/solana/id.json"
+
+[scripts]
+test = "cargo test"
+
+[hooks]

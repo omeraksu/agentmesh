@@ -1,0 +1,20 @@
+{
+  "name": "agentmesh-demo",
+  "version": "0.1.0",
+  "scripts": {
+    "omer": "ts-node src/omer-agent.ts",
+    "ahmet": "ts-node src/ahmet-agent.ts",
+    "flow": "ts-node src/full-flow.ts"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.39.0",
+    "@coral-xyz/anchor": "^0.31.1",
+    "@solana/web3.js": "^1.98.0",
+    "dotenv": "^16.0.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.0.0",
+    "ts-node": "^10.0.0",
+    "@types/node": "^20.0.0"
+  }
+}
