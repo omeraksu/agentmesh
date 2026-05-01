@@ -1,7 +1,7 @@
 import { Connection, Keypair, PublicKey } from "@solana/web3.js";
 import * as fs from "fs";
 import * as dotenv from "dotenv";
-dotenv.config();
+dotenv.config({ override: true });
 
 export const connection = new Connection(
   process.env.SOLANA_RPC_URL || "https://api.devnet.solana.com",

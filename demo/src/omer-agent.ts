@@ -49,12 +49,21 @@ export async function processTask(
   console.log("🔐 SEAL v1 hash:", resultHash.toString("hex").substring(0, 16) + "...");
 
   // 3. ValidationRegistry'e iş kanıtı gönder
+  function signTx(tx: any): any {
+    if (tx.version !== undefined) {
+      tx.sign([omerKeypair]);
+    } else {
+      tx.partialSign(omerKeypair);
+    }
+    return tx;
+  }
+
   const provider = new AnchorProvider(
     connection,
     {
       publicKey: omerKeypair.publicKey,
-      signTransaction: async (tx: any) => { tx.sign([omerKeypair]); return tx; },
-      signAllTransactions: async (txs: any[]) => { txs.forEach(tx => tx.sign([omerKeypair])); return txs; },
+      signTransaction: async (tx: any) => signTx(tx),
+      signAllTransactions: async (txs: any[]) => txs.map(tx => signTx(tx)),
     },
     { commitment: "confirmed" }
   );

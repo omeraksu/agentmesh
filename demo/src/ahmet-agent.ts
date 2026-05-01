@@ -12,13 +12,23 @@ import { connection, ahmetKeypair, omerKeypair, AGENT_ESCROW_PROGRAM_ID, VALIDAT
 import * as path from "path";
 import * as fs from "fs";
 
+function signTx(tx: any, keypair: any): any {
+  // VersionedTransaction has .sign(signers[]), legacy Transaction has .sign(...signers)
+  if (tx.version !== undefined) {
+    tx.sign([keypair]);
+  } else {
+    tx.partialSign(keypair);
+  }
+  return tx;
+}
+
 function makeProvider(keypair: any) {
   return new AnchorProvider(
     connection,
     {
       publicKey: keypair.publicKey,
-      signTransaction: async (tx: any) => { tx.sign([keypair]); return tx; },
-      signAllTransactions: async (txs: any[]) => { txs.forEach(tx => tx.sign([keypair])); return txs; },
+      signTransaction: async (tx: any) => signTx(tx, keypair),
+      signAllTransactions: async (txs: any[]) => txs.map(tx => signTx(tx, keypair)),
     },
     { commitment: "confirmed" }
   );
